@@ -1,0 +1,116 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTU Marketplace | Create Account</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="logo-placeholder small">TTU</span>
+      <strong>TTU Marketplace</strong>
+    </a>
+    <button class="translate-button" type="button" data-translate>
+      文 Translate
+    </button>
+  </header>
+
+  <main class="step-layout">
+    <h1>Step 1: Verify your email</h1>
+
+    <div class="step-content">
+      <section class="form-panel">
+        <h2>Create your account</h2>
+        <p class="muted">
+          Enter your Texas Tech email to receive a verification code.
+        </p>
+
+        <form id="signup-form">
+          <label for="signup-email">TTU Email</label>
+          <div class="input-wrap">
+            <span aria-hidden="true">✉</span>
+            <input
+              id="signup-email"
+              type="email"
+              placeholder="youremail@ttu.edu"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <button id="signup-submit" class="primary-button" type="submit">
+            Send Verification Code
+          </button>
+
+          <p id="signup-message" class="form-message"
+             role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="switch-copy">
+          Already have an account? <a href="index.html">Log in</a>
+        </p>
+      </section>
+
+      <aside class="info-panel">
+        <div class="logo-placeholder extra-large">TTU</div>
+        <h3>TTU Marketplace</h3>
+        <p>A marketplace built for Red Raiders.</p>
+        <ul class="benefits">
+          <li>TTU email verification</li>
+          <li>Connect with fellow students</li>
+          <li>A more trusted campus community</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+
+  <script type="module">
+    import { requestVerificationCode } from "./js/api.js";
+
+    const form = document.getElementById("signup-form");
+    const emailInput = document.getElementById("signup-email");
+    const button = document.getElementById("signup-submit");
+    const message = document.getElementById("signup-message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim().toLowerCase();
+
+      message.textContent = "";
+      message.className = "form-message";
+
+      const isTTUEmail = email.endsWith("@ttu.edu");
+      const isDevEmail = email === "mbalaemmanuel140@gmail.com";
+
+      if (!isTTUEmail && !isDevEmail) {
+        message.textContent =
+          "Please use your TTU email address.";
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Sending code...";
+
+      try {
+        await requestVerificationCode(email);
+
+        sessionStorage.setItem("pendingSignupEmail", email);
+        window.location.href = "verify-email.html";
+      } catch (error) {
+        message.textContent =
+          error.message || "Unable to send verification code.";
+        message.classList.add("error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Send Verification Code";
+      }
+    });
+  </script>
+</body>
+</html>

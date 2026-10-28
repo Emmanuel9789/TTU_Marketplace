@@ -1,0 +1,157 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTU Marketplace | Log In</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+  <header class="mobile-brand">
+    <div class="logo-placeholder">TTU LOGO</div>
+    <strong>TTU Marketplace</strong>
+  </header>
+
+  <main class="login-layout">
+    <section class="hero-panel">
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <div class="logo-placeholder large">ADD TTU LOGO</div>
+        <h1>TTU Marketplace</h1>
+        <p>Buy. Sell. Connect with Red Raiders.</p>
+      </div>
+      <div class="hero-notes">
+        <span>✉ &nbsp; TTU Email Required</span>
+        <span>✓ &nbsp; Student Verified</span>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <h2>Log In</h2>
+
+      <form id="login-form">
+        <label for="login-email">Email</label>
+        <div class="input-wrap">
+          <span aria-hidden="true">✉</span>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="youremail@ttu.edu"
+            required
+          >
+        </div>
+
+        <label for="login-password">Password</label>
+        <div class="input-wrap">
+          <span aria-hidden="true">▣</span>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Enter your password"
+            required
+          >
+          <button
+            class="icon-button toggle-password"
+            type="button"
+            aria-label="Show password"
+          >◉</button>
+        </div>
+
+        <button class="primary-button" type="submit">Log In</button>
+      </form>
+
+      <p class="switch-copy">
+        Don't have an account? <a href="signup.html">Sign Up</a>
+      </p>
+
+      <button class="translate-button" type="button" data-translate>
+        文 Translate
+      </button>
+
+      <p class="form-message" id="form-message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword
+    } from
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCCHVucEXI3Pk-0ph5efwGVetmp7UrX0QM",
+      authDomain: "ttu-marketplace-54100.firebaseapp.com",
+      projectId: "ttu-marketplace-54100",
+      storageBucket: "ttu-marketplace-54100.firebasestorage.app",
+      messagingSenderId: "310234466155",
+      appId: "1:310234466155:web:9ce6f95c0396ee75e3ae2e",
+      measurementId: "G-FLCF12X7TR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("login-form");
+    const message = document.getElementById("form-message");
+    const emailInput = document.getElementById("login-email");
+    const passwordInput = document.getElementById("login-password");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      submitButton.disabled = true;
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      // Permit TTU students and the authorized development email.
+      if (
+        !email.endsWith("@ttu.edu") &&
+        email !== "mbalaemmanuel140@gmail.com"
+      ) {
+        message.textContent =
+          "Please use your TTU email or authorized development email.";
+        submitButton.disabled = false;
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "Login successful!";
+
+        window.location.href = "home.html";
+      } catch (error) {
+        const errors = {
+          "auth/invalid-credential":
+            "Incorrect email or password.",
+          "auth/user-not-found":
+            "No account found. Please sign up first.",
+          "auth/wrong-password":
+            "Incorrect email or password.",
+          "auth/invalid-email":
+            "Please enter a valid email address.",
+          "auth/too-many-requests":
+            "Too many attempts. Please try again later.",
+          "auth/network-request-failed":
+            "Network error. Check your internet connection."
+        };
+
+        message.textContent =
+          errors[error.code] ||
+          `Login failed: ${error.code || error.message}`;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+```
