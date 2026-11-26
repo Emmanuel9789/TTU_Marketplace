@@ -8,7 +8,7 @@ export async function apiPost(endpoint, data) {
     body: JSON.stringify(data)
   });
 
-  const result = await response.json();
+  const result = await response.json(); 
 
   if (!response.ok) {
     throw new Error(result.message || "Request failed.");
