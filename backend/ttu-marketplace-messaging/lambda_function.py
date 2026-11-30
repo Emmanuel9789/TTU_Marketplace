@@ -83,10 +83,58 @@ def privacy(u):
  row=get('U#'+u,'PRIVACY') or {}
  return {k:row.get(k,v) is True for k,v in DEFAULT_PRIVACY.items()}
 
+def blocked(a,b):
+ return bool(get('U#'+a,'BLOCK#'+b) or get('U#'+b,'BLOCK#'+a))
+def discovery(u):
+ return get('U#'+u,'DISCOVERY') or {'find':'both','messages':'everyone'}
+def valid_peer(value):
+ return str(uuid.UUID(value))
+def throttle(u,kind,limit,seconds):
+ stamp=int(time.time()); key={'pk':'U#'+u,'sk':'RATE#'+kind+'#'+str(stamp//seconds)}
+ try:
+  C.update_item(Key=key,UpdateExpression='SET expires_at=:e ADD hits :one',ConditionExpression='attribute_not_exists(hits) OR hits < :limit',ExpressionAttributeValues={':e':stamp+seconds*2,':one':1,':limit':limit})
+ except ClientError as e:
+  if e.response['Error']['Code']=='ConditionalCheckFailedException': raise Bad(429,'Too many requests. Try again later.')
+  raise
+
+def people_routes(route,u,q,body,cid):
+ if route=='GET /people':
+  term=q.get('q','').strip().lower().lstrip('@'); mode=q.get('mode','name')
+  if not 2<=len(term)<=60 or mode not in ('name','username'): raise Bad(400,'Enter at least two characters')
+  throttle(u,'search',60,60)
+  index='people-'+mode+'-index'; field=mode+'_search'; args={'IndexName':index,'KeyConditionExpression':Key('search_partition').eq('PEOPLE')&Key(field).begins_with(term),'Limit':20}
+  if q.get('cursor'):
+   import base64
+   k=json.loads(base64.urlsafe_b64decode(q['cursor']).decode())
+   if not isinstance(k,dict) or set(k)!={'user_id','search_partition',field} or k['search_partition']!='PEOPLE' or not isinstance(k[field],str) or not k[field].startswith(term): raise Bad(400,'Invalid cursor')
+   valid_peer(k['user_id']); args['ExclusiveStartKey']=k
+  r=P.query(**args); result=[]
+  for p in r['Items']:
+   peer=p['user_id']; pref=discovery(peer)['find']
+   if peer==u or pref=='none' or (mode=='name' and pref!='both') or blocked(u,peer) or moderation_suspended(peer): continue
+   result.append({'id':peer,'name':p.get('name',''),'username':p.get('username',''),**{'avatarUrl':photo(p.get('photoKey'),'profile-photos/'+peer+'/')}})
+  import base64
+  cursor=base64.urlsafe_b64encode(json.dumps(r['LastEvaluatedKey']).encode()).decode() if r.get('LastEvaluatedKey') else ''
+  return out(200,{'people':result,'cursor':cursor})
+ if route=='GET /settings/discovery': return out(200,{k:discovery(u)[k] for k in ('find','messages')})
+ if route=='PUT /settings/discovery':
+  if body.get('find') not in ('both','username','none') or body.get('messages') not in ('everyone','listing','none'): raise Bad(400,'Invalid preferences')
+  C.put_item(Item={'pk':'U#'+u,'sk':'DISCOVERY','find':body['find'],'messages':body['messages']}); return out(200,{})
+ if route=='GET /blocks': return out(200,{'people':[{'id':r['sk'][6:],**person(r['sk'][6:])} for r in user_rows(u,'BLOCK#')]})
+ peer=valid_peer(cid)
+ if peer==u: raise Bad(400,'Cannot block yourself')
+ if route=='PUT /blocks/{id}':
+  if not P.get_item(Key={'user_id':peer}).get('Item'): raise Bad(404,'User not found')
+  C.put_item(Item={'pk':'U#'+u,'sk':'BLOCK#'+peer}); return out(200,{})
+ if route=='DELETE /blocks/{id}':
+  C.delete_item(Key={'pk':'U#'+u,'sk':'BLOCK#'+peer}); return out(200,{})
+ raise Bad(404,'Route not found')
+
 def lambda_handler(event,context):
  try:
   claims=event.get('requestContext',{}).get('authorizer',{}).get('jwt',{}).get('claims',{}); u=claims.get('sub')
   if not u or claims.get('token_use')!='access': return out(401,{'message':'Unauthorized'})
+  if moderation_suspended(u): return out(403,{'message':'Your marketplace access is suspended. Contact support for assistance.'})
   route=event.get('routeKey'); q=event.get('queryStringParameters') or {}; cid=(event.get('pathParameters') or {}).get('id',''); body=json.loads(event.get('body') or '{}')
   if not isinstance(body,dict): raise Bad(400,'Invalid body')
   if route=='GET /settings/privacy': return out(200,privacy(u))
@@ -94,13 +142,21 @@ def lambda_handler(event,context):
    if set(body)!=set(DEFAULT_PRIVACY) or any(type(v) is not bool for v in body.values()): raise Bad(400,'Invalid privacy settings')
    C.put_item(Item={'pk':'U#'+u,'sk':'PRIVACY',**body}); return out(200,body)
   if isinstance(route,str) and ' /notifications'  in route: return notification_routes(route,u,q,body,cid)
+  if route in ('GET /people','GET /settings/discovery','PUT /settings/discovery','GET /blocks','PUT /blocks/{id}','DELETE /blocks/{id}'): return people_routes(route,u,q,body,cid)
   if route=='POST /conversations':
-   lid=str(uuid.UUID(body.get('listing_id',''))); l=L.get_item(Key={'listing_id':lid}).get('Item')
-   if not l or l.get('status')!='active': raise Bad(404,'Listing unavailable')
-   peer=l['seller_id']
-   if moderation_suspended(peer): raise Bad(404,'Listing unavailable')
+   if body.get('listing_id'):
+    lid=valid_peer(body['listing_id']); l=L.get_item(Key={'listing_id':lid}).get('Item')
+    if not l or l.get('status')!='active': raise Bad(404,'Listing unavailable')
+    peer=l['seller_id']; listing={'id':lid,'title':l['title'],'price':str(l['price'])}; cid=hashlib.sha256((lid+'|'+u+'|'+peer).encode()).hexdigest()
+   else:
+    peer=valid_peer(body.get('peer_id','')); listing=None; cid=hashlib.sha256(('DIRECT|'+'|'.join(sorted([u,peer]))).encode()).hexdigest()
    if peer==u: raise Bad(400,'You cannot message yourself')
-   cid=hashlib.sha256((lid+'|'+u+'|'+peer).encode()).hexdigest(); stamp=now(); listing={'id':lid,'title':l['title'],'price':str(l['price'])}
+   if not P.get_item(Key={'user_id':peer}).get('Item') or moderation_suspended(peer) or blocked(u,peer): raise Bad(403,'Conversation unavailable')
+   stamp=now()
+   if not get('U#'+u,'C#'+cid):
+    pref=discovery(peer)['messages']
+    if pref=='none' or (pref=='listing' and not listing): raise Bad(403,'This student is not accepting new conversations of this type')
+    throttle(u,'start',10,3600)
    if not get('U#'+u,'C#'+cid):
     try: transaction([put({'pk':'C#'+cid,'sk':'META','listing':listing},'attribute_not_exists(pk)'),*[put({'pk':'U#'+a,'sk':'C#'+cid,'cid':cid,'peer':b,'updatedAt':stamp,'unread':0},'attribute_not_exists(pk)') for a,b in [(u,peer),(peer,u)]]])
     except ClientError:
@@ -117,10 +173,11 @@ def lambda_handler(event,context):
    C.put_item(Item={'pk':'U#'+u,'sk':'PRESENCE','until':int(time.time())+120,'expires_at':int(time.time())+86400}); return out(200,{})
   m=membership(u,cid); peer=m['peer']; pk='C#'+cid
   if route=='PUT /conversations/{id}/typing':
-   if not privacy(u)['showTyping']: return out(200,{})
+   if blocked(u,peer) or not privacy(u)['showTyping']: return out(200,{})
    C.put_item(Item={'pk':pk,'sk':'T#'+u,'until':int(time.time())+(6 if body.get('typing') is True else 0),'expires_at':int(time.time())+86400}); return out(200,{})
   if route=='POST /conversations/{id}/messages':
-   if moderation_suspended(peer): raise Bad(403,'This conversation is unavailable')
+   if moderation_suspended(peer) or blocked(u,peer): raise Bad(403,'This conversation is unavailable')
+   throttle(u,'send',30,60)
    txt=body.get('text'); mid=str(uuid.UUID(body.get('message_id','')))
    if not isinstance(txt,str) or not txt.strip() or len(txt)>2000: raise Bad(400,'Message must contain 1–2000 characters')
    # Stable request marker prevents duplicate sends on retries.
@@ -135,7 +192,7 @@ def lambda_handler(event,context):
    # Range bounded to messages, never metadata or typing records.
    low=after+'\x00' if after else 'M#'; high=before if before else 'M#\uffff'
    rows=C.query(KeyConditionExpression=Key('pk').eq(pk)&Key('sk').between(low,high),Limit=51,ScanIndexForward=bool(after),ConsistentRead=True)['Items']; rows=[r for r in rows if r['sk']!=before][:50]; rows.sort(key=lambda x:x['sk'])
-   return out(200,{'messages':[{'id':r['sk'],'senderId':r['senderId'],'text':r['text'],'createdAt':r['createdAt']} for r in rows],'currentUserId':u,'online':privacy(peer)['showOnline'] and int((get('U#'+peer,'PRESENCE') or {}).get('until',0))>time.time(),'typing':privacy(peer)['showTyping'] and int((get(pk,'T#'+peer) or {}).get('until',0))>time.time()})
+   return out(200,{'messages':[{'id':r['sk'],'senderId':r['senderId'],'text':r['text'],'createdAt':r['createdAt']} for r in rows],'currentUserId':u,'online':not moderation_suspended(peer) and not blocked(u,peer) and privacy(peer)['showOnline'] and int((get('U#'+peer,'PRESENCE') or {}).get('until',0))>time.time(),'typing':not moderation_suspended(peer) and not blocked(u,peer) and privacy(peer)['showTyping'] and int((get(pk,'T#'+peer) or {}).get('until',0))>time.time()})
   if route=='PUT /conversations/{id}/read':
    # Clear only if the latest observed preview still matches; concurrent sends retain unread count.
    try: C.update_item(Key={'pk':'U#'+u,'sk':'C#'+cid},UpdateExpression='SET unread=:z',ConditionExpression='updatedAt=:d',ExpressionAttributeValues={':z':0,':d':body.get('updatedAt','')})
@@ -148,7 +205,7 @@ def lambda_handler(event,context):
  except Exception: logging.exception('Messaging request failed'); return out(500,{'message':'Messaging temporarily unavailable'})
 
 
-# Append to the end of the existing lambda_function.py (once).
+# Account moderation check.
 import os as _moderation_os
 import time as _moderation_time
 import json as _moderation_json
@@ -157,10 +214,3 @@ _moderation_table = _moderation_boto3.resource('dynamodb').Table(_moderation_os.
 def moderation_suspended(user):
     row = _moderation_table.get_item(Key={'pk':'USER#'+user,'sk':'STATE'}, ConsistentRead=True).get('Item', {})
     return bool(row.get('suspended') and (not row.get('until') or row['until'] > int(_moderation_time.time())))
-_original_marketplace_handler = lambda_handler
-def lambda_handler(event, context):
-    claims = event.get('requestContext', {}).get('authorizer', {}).get('jwt', {}).get('claims', {})
-    user = claims.get('sub')
-    if user and moderation_suspended(user):
-        return {'statusCode':403,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Your marketplace access is suspended. Contact support for assistance.'})}
-    return _original_marketplace_handler(event, context)

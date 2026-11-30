@@ -107,6 +107,13 @@ _original_marketplace_handler = lambda_handler
 def lambda_handler(event, context):
     claims = event.get('requestContext', {}).get('authorizer', {}).get('jwt', {}).get('claims', {})
     user = claims.get('sub')
-    if user and moderation_suspended(user):
-        return {'statusCode':403,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Your marketplace access is suspended. Contact support for assistance.'})}
-    return _original_marketplace_handler(event, context)
+    if not user or claims.get('token_use') != 'access':
+        return {'statusCode':401,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Unauthorized'})}
+    try:
+        if user and moderation_suspended(user):
+            return {'statusCode':403,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Your marketplace access is suspended.'})}
+        return _original_marketplace_handler(event, context)
+    except Exception:
+        import logging
+        logging.exception('Marketplace request failed')
+        return {'statusCode':500,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Service temporarily unavailable'})}
