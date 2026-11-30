@@ -1,6 +1,9 @@
 name: Deploy TTU Marketplace
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
