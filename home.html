@@ -5,60 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TTU Marketplace | Home</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/marketplace-additions.css">
+  <link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/notification-badges.css">
+<link rel="stylesheet" href="css/responsive-base.css">
 </head>
 <body class="market-page">
+
   <header class="market-header">
     <a class="market-brand" href="home.html">
-      <img src="images/texas-tech-university-seeklogo.png" class="market-logo" alt="Texas Tech University">
+      <img src="images/texas-tech-university-seeklogo.png"
+           class="market-logo"
+           alt="Texas Tech University">
       <strong>TTU Marketplace</strong>
     </a>
+
     <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-item active" href="home.html"><i data-lucide="house"></i><span>Home</span></a>
-      <a class="nav-item" href="#categories"><i data-lucide="grid-2x2"></i><span>Categories</span></a>
-      <a class="nav-item" href="#search"><i data-lucide="search"></i><span>Search</span></a>
-      <a class="nav-item" href="#saved"><i data-lucide="heart"></i><span>Save</span></a>
-      <a class="nav-item" href="#messages"><i data-lucide="messages-square"></i><span>Messages</span></a>
+      <a class="nav-item active" href="home.html">
+        <i data-lucide="house" aria-hidden="true"></i>
+        <span>Home</span>
+      </a>
+      <a class="nav-item" href="categories.html">
+        <i data-lucide="grid-2x2" aria-hidden="true"></i>
+        <span>Categories</span>
+      </a>
+      <a class="nav-item" href="Saved.html">
+        <i data-lucide="heart" aria-hidden="true"></i>
+        <span>Save</span>
+      </a>
+      <a class="nav-item" href="messages.html">
+        <i data-lucide="messages-square" aria-hidden="true"></i>
+        <span>Messages</span>
+      </a>
+      <a class="nav-item" href="notification.html">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        <span>Notifications</span>
+      </a>
     </nav>
+
     <div class="header-actions">
-      <a class="sell-button" href="#sell">+ Sell</a>
-      <a class="avatar-placeholder" href="index.html" aria-label="Account">🙂</a>
-    </div>
+      <a class="sell-button" href="sell.html">+ Sell</a>
+      
+    <div class="profile-menu-wrap"><button class="profile-avatar" type="button" aria-label="Open profile menu" aria-expanded="false"><span class="avatar-initials">TS</span></button></div></div>
   </header>
 
   <main class="home-main">
     <section class="home-hero" id="search">
-      <div class="hero-tint"></div>
+      <div class="hero-tint" aria-hidden="true"></div>
       <div class="hero-inner">
-        <h1>Your next deal is just a click away</h1>
+        <h1>Find what you need. Sell what you don't</h1>
         <form class="search-bar" id="home-search">
-          <i data-lucide="search" class="search-leading-icon"></i>
-          <input type="search" placeholder="Search for textbooks, electronics, furniture..." aria-label="Search listings">
-          <button type="submit" aria-label="Search"><i data-lucide="search"></i></button>
+          <i data-lucide="search" class="search-leading-icon" aria-hidden="true"></i>
+          <input type="search"
+                 placeholder="Search listings or people..."
+                 aria-label="Search listings or people">
+          <button type="submit" aria-label="Search">
+            <i data-lucide="search" aria-hidden="true"></i>
+          </button>
         </form>
       </div>
     </section>
 
     <section class="home-section" id="categories">
-      <div class="section-heading"><h2>Categories</h2></div>
+      <div class="section-heading">
+        <h2>Categories</h2>
+      </div>
+
       <div class="category-grid">
-        <a href="category.html?category=Textbooks" class="category-card"><i data-lucide="book-open"></i><strong>Textbooks</strong></a>
-        <a href="category.html?category=Electronics" class="category-card"><i data-lucide="laptop"></i><strong>Electronics</strong></a>
-        <a href="category.html?category=Furniture" class="category-card"><i data-lucide="sofa"></i><strong>Furniture</strong></a>
-        <a href="category.html?category=Clothing" class="category-card"><i data-lucide="shirt"></i><strong>Clothing</strong></a>
-        <a href="category.html?category=Entertainment" class="category-card"><i data-lucide="clapperboard"></i><strong>Entertainment</strong></a>
-        <a href="other.html" class="category-card"><i data-lucide="ellipsis"></i><strong>Other</strong></a>
+        <a href="category.html?category=Textbooks" class="category-card">
+          <i data-lucide="book-open" aria-hidden="true"></i>
+          <strong>Textbooks</strong>
+        </a>
+        <a href="category.html?category=Electronics" class="category-card">
+          <i data-lucide="laptop" aria-hidden="true"></i>
+          <strong>Electronics</strong>
+        </a>
+        <a href="category.html?category=Furniture" class="category-card">
+          <i data-lucide="sofa" aria-hidden="true"></i>
+          <strong>Furniture</strong>
+        </a>
+        <a href="category.html?category=Clothing" class="category-card">
+          <i data-lucide="shirt" aria-hidden="true"></i>
+          <strong>Clothing</strong>
+        </a>
+        <a href="category.html?category=Entertainment" class="category-card">
+          <i data-lucide="clapperboard" aria-hidden="true"></i>
+          <strong>Entertainment</strong>
+        </a>
+        <a href="other.html" class="category-card">
+          <i data-lucide="ellipsis" aria-hidden="true"></i>
+          <strong>Other</strong>
+        </a>
       </div>
     </section>
 
+    <!-- Hidden unless real recent listing data exists. No sample/demo cards. -->
     <section class="home-section recently-section" id="recently-listed" hidden>
       <h2>Recently Listed</h2>
-      <div class="listing-grid" id="recent-listings"></div>
+      <div class="listing-grid" id="recent-listings" aria-live="polite" aria-busy="false"></div>
     </section>
   </main>
 
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>if (window.lucide) lucide.createIcons();</script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script src="js/home-inline-2.js"></script>
   <script src="js/main.js"></script>
+
+
+  <script src="js/profile.js"></script>
+<script type="module" src="js/notification-badges.js"></script>
 </body>
 </html>

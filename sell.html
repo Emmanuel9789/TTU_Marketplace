@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create a Listing | TTU Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/sell.css">
+<link rel="stylesheet" href="css/notification-badges.css">
+<link rel="stylesheet" href="css/responsive-base.css">
+</head>
+<body class="market-page">
+  <header class="market-header">
+    <a class="market-brand" href="home.html">
+      <img src="images/texas-tech-university-seeklogo.png" class="market-logo" alt="Texas Tech University">
+      <strong>TTU Marketplace</strong>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-item" href="home.html"><i data-lucide="house" aria-hidden="true"></i><span>Home</span></a>
+      <a class="nav-item" href="categories.html"><i data-lucide="grid-2x2" aria-hidden="true"></i><span>Categories</span></a>
+      <a class="nav-item" href="Saved.html"><i data-lucide="heart" aria-hidden="true"></i><span>Save</span></a>
+      <a class="nav-item" href="messages.html"><i data-lucide="messages-square" aria-hidden="true"></i><span>Messages</span></a>
+      <a class="nav-item" href="notification.html"><i data-lucide="bell" aria-hidden="true"></i><span>Notifications</span></a>
+    </nav>
+    <div class="header-actions"><a class="sell-button active" href="sell.html" aria-current="page">+ Sell</a><div class="profile-menu-wrap"><button class="profile-avatar" type="button" aria-label="Open profile menu" aria-expanded="false"><span class="avatar-initials">TS</span></button></div></div>
+  </header>
+
+  <main class="home-main sell-page">
+    <section class="sell-panel" aria-labelledby="sell-title">
+      <div class="sell-heading">
+        <i data-lucide="tag" aria-hidden="true"></i>
+        <div><h1 id="sell-title">Create a Listing</h1><p>List your item for the TTU community!</p></div>
+      </div>
+      <form id="create-listing-form" novalidate>
+        <div class="sell-field photo-field">
+          <label for="listing-photos">Upload Photos <span aria-hidden="true">*</span></label>
+          <label class="photo-drop" for="listing-photos" id="photo-drop">
+            <i data-lucide="camera" aria-hidden="true"></i>
+            <strong>Click to upload photos or drag and drop</strong>
+            <span>Minimum 3 photos · Maximum 5 photos</span>
+            <small id="photo-count">0 of 5 photos selected (3 required)</small>
+          </label>
+          <input id="listing-photos" name="photos" type="file" accept="image/*" multiple required class="visually-hidden">
+          <div id="photo-preview" class="photo-preview" aria-live="polite"></div>
+          <small class="field-hint">Please upload at least 3 clear photos of your item.</small>
+        </div>
+
+        <div class="sell-form-grid">
+          <div class="sell-field"><label for="listing-title">Title <span>*</span></label><input id="listing-title" name="title" type="text" maxlength="100" placeholder="Enter a descriptive title..." required></div>
+          <div class="sell-field"><label for="listing-category">Category <span>*</span></label>
+            <select id="listing-category" name="category" required>
+              <option value="">Select a category</option>
+              <option>Textbooks</option><option>Electronics</option><option>Furniture</option><option>Clothing</option><option>Entertainment</option><option>School Supplies</option><option>Sports &amp; Outdoors</option><option>Appliances</option><option>Beauty &amp; Personal Care</option><option>Services</option><option>Miscellaneous</option>
+            </select>
+          </div>
+          <div class="sell-field"><label for="listing-price">Price ($) <span>*</span></label><input id="listing-price" name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter price in USD..." required></div>
+          <div class="sell-field"><label for="listing-condition">Condition <span>*</span></label>
+            <select id="listing-condition" name="condition" required>
+              <option value="">Select condition</option><option>New</option><option>Like New</option><option>Good</option><option>Fair</option>
+            </select>
+          </div>
+        </div>
+        <div class="sell-field"><label for="listing-description">Description <span>*</span></label><textarea id="listing-description" name="description" rows="4" maxlength="2000" placeholder="Describe your item..." required></textarea></div>
+        <div class="sell-field"><label for="listing-location">Location</label><input id="listing-location" name="location" type="text" maxlength="120" placeholder="Enter location (e.g., Lubbock, TX)"></div>
+        <p id="sell-form-message" class="sell-form-message" role="alert" aria-live="polite"></p>
+        <div class="sell-actions"><button class="create-listing-button" type="submit">Create Listing</button><a class="cancel-listing-button" href="home.html">Cancel</a></div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script src="js/sell-inline-2.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/sell.js"></script>
+  <script src="js/profile.js"></script>
+<footer class="market-footer"><span>TTU Marketplace · A student-to-student marketplace</span><nav aria-label="Footer links"><a href="about.html">About</a><a href="help.html">Help &amp; Support</a><a href="report-problem.html">Report a Problem</a></nav></footer>
+<script type="module" src="js/notification-badges.js"></script>
+</body>
+</html>

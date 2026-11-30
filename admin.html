@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTU Marketplace | Administration</title>
+  <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/responsive-base.css">
+</head>
+<body class="admin-page">
+  <header class="topbar"><button id="menu" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">☰</button><span class="mobile-brand">TTU Marketplace</span><span class="account">Administrator</span><button id="logout">Sign out</button></header>
+  <aside id="sidebar" hidden>
+    <a class="brand" href="admin.html"><img src="images/texas-tech-university-seeklogo.png" alt="TTU"><span>TTU Marketplace<small>Administration</small></span></a>
+    <nav id="tabs" aria-label="Administration">
+      <button data-view="stats" aria-current="page">⌂ <span>Dashboard</span></button>
+      <button data-view="users">♙ <span>Users</span></button>
+      <button data-view="listing">◇ <span>Listings</span></button>
+      <button data-view="tickets">⚑ <span>Reports &amp; support</span></button>
+      <button data-view="suspensions">⊘ <span>Suspensions</span></button>
+      <button data-view="announce">◉ <span>Announcements</span></button>
+      <button data-view="ownership">Ownership transfer</button><button data-view="preferences">Settings</button><button data-view="audit">▤ <span>Activity logs</span></button>
+    </nav>
+    <a class="back" href="home.html">← Back to Marketplace</a>
+  </aside>
+  <main id="main-content">
+    <h1 id="heading">Administrator Dashboard</h1>
+    <p class="subtitle">Monitor activity, moderate content and manage the TTU Marketplace.</p>
+    <p id="feedback" role="status" aria-live="polite">Checking access…</p>
+    <section id="dashboard" hidden>
+      <div id="overview">
+        <div id="metrics" class="metrics"></div>
+        <div class="panels"><section class="panel"><h2>Marketplace Activity</h2><label for="period">Activity period</label><select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><div id="activity"></div></section><section class="panel"><h2>Recent Reports</h2><div id="reports"></div><button class="secondary" data-jump="tickets">View all reports →</button></section></div>
+        <section class="panel"><h2>Quick Actions</h2><div class="quick"><button data-jump="tickets">⚑ Review reports</button><button data-jump="users">♙ Manage users</button><button data-jump="listing">◇ Moderate listings</button><button data-jump="suspensions">⊘ Suspend user</button><button data-jump="announce">◉ Announcements</button></div></section>
+        <div class="panels"><section class="panel"><h2>Recent Activity</h2><div id="audit-preview"></div><button class="secondary" data-jump="audit">View all activity →</button></section><section class="panel"><h2>Service Status</h2><div id="health"></div></section></div>
+      </div>
+      <form id="search" hidden><label id="search-label" for="query">Search</label><div class="search-row"><input id="query" maxlength="254"><button>Search</button></div></form>
+      <div id="results"></div><button id="more" hidden>Load more</button>
+      <form id="action" hidden><h2 id="action-title"></h2><label for="reason">Reason / message</label><textarea id="reason" required maxlength="2000"></textarea><div id="extra"></div><div class="actions"><button type="submit">Confirm</button><button type="button" class="secondary" id="cancel">Cancel</button></div></form>
+    </section>
+  </main>
+<nav id="bottom-nav" aria-label="Mobile administration" hidden><button data-view="stats">Home</button><button data-view="users">Users</button><button data-view="listing">Listings</button><button data-view="tickets">Reports</button><button id="mobile-more">More</button></nav>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+#account-mfa-dialog {
+  width: min(360px, calc(100% - 32px));
+  max-height: 90vh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+  color: #202124;
+  background: white;
+  box-shadow: 0 16px 60px #0003;
+}
+#account-mfa-dialog::backdrop {
+  background: #0009;
+}
+#account-mfa-form {
+  display: grid;
+  gap: 12px;
+}
+#account-mfa-key {
+  overflow-wrap: anywhere;
+  user-select: all;
+  padding: 12px;
+  background: #f3f4f6;
+  border-radius: 8px;
+}
+#account-mfa-code {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  font-size: 20px;
+  letter-spacing: .2em;
+  border: 1px solid #888;
+  border-radius: 8px;
+}
+#account-mfa-form button[type=submit] {
+  background: #c8102e;
+  color: white;
+  border: 0;
+  padding: 12px;
+  border-radius: 8px;
+}
+#account-mfa-error {
+  color: #a00020;
+}

@@ -5,151 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TTU Marketplace | Log In</title>
   <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive-base.css">
+  <link rel="stylesheet" href="css/mfa-dialog.css">
 </head>
 <body class="login-page">
-  <header class="mobile-brand">
-    <div class="logo-placeholder">TTU LOGO</div>
-    <strong>TTU Marketplace</strong>
-  </header>
-
-  <main class="login-layout">
-    <div class="hero-panel">
-      <div class="hero-shade"></div>
-      <div class="hero-copy">
-        <div class="logo-placeholder large"><img src="images/texas-tech-university-seeklogo.png" alt="TTU Logo"> </div>
-        <h1>TTU Marketplace</h1>
-        <p>Buy. Sell. Connect with Red Raiders.</p>
+  <main class="login-shell">
+    <section class="login-visual" aria-label="Texas Tech campus">
+      <div class="visual-overlay"></div>
+      <div class="visual-topline">
+        <span class="brand-mark"><img src="images/texas-tech-university-seeklogo.png" alt="Texas Tech University"></span>
+        <span class="brand-university">TEXAS TECH UNIVERSITY</span>
       </div>
-      <div class="hero-notes">
-        <span>✉ &nbsp; TTU Email Required</span>
-        <span>✓ &nbsp; Student Verified</span>
+      <div class="visual-content">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> THE RED RAIDER COMMUNITY</span>
+        <h1>Your campus<br><em>Your marketplace</em></h1>
+        <p>A better way for Red Raiders to buy, sell, and connect with one another.</p>
       </div>
-    </div>
+      <div class="visual-bottom">
+        <div class="trust-item"><span class="trust-icon">✓</span><span><strong>Made for TTU</strong><small>A campus-focused marketplace</small></span></div>
+        <div class="visual-caption">RAIDERLAND</div>
+      </div>
+    </section>
 
-    <section class="login-card">
-      <h2>Log In</h2>
-
-      <form id="login-form">
-        <label for="login-email">Email</label>
-        <div class="input-wrap">
-          <span aria-hidden="true">✉</span>
-          <input
-            id="login-email"
-            type="email"
-            placeholder="youremail@ttu.edu"
-            required
-          >
+    <section class="login-side" aria-labelledby="login-title">
+      <div class="login-card">
+        <div class="welcome-copy">
+          <span class="card-kicker">GOOD TO SEE YOU AGAIN</span>
+          <h2 id="login-title">Welcome back</h2>
+          <p>Log in with your Texas Tech email to continue.</p>
         </div>
 
-        <label for="login-password">Password</label>
-        <div class="input-wrap">
-          <span aria-hidden="true">▣</span>
-          <input
-            id="login-password"
-            type="password"
-            placeholder="Enter your password"
-            required
-          >
-          <button
-            class="icon-button toggle-password"
-            type="button"
-            aria-label="Show password"
-          >◉</button>
-        </div>
+        <form id="login-form" class="login-form">
+          <label for="login-email">TTU email address</label>
+          <div class="field-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>
+            <input id="login-email" type="email" placeholder="you@ttu.edu" autocomplete="username" required>
+          </div>
 
-        <button class="primary-button" type="submit">Log In</button>
-      </form>
+          <div class="password-label-row">
+            <label for="login-password">Password</label>
+            <button class="forgot-link" id="forgot-password" type="button">Forgot password?</button>
+          </div>
+          <div class="field-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+            <input id="login-password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button class="password-toggle toggle-password" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle><path class="eye-slash" d="m3 3 18 18"></path></svg></button>
+          </div>
 
-      <p class="switch-copy">
-        Don't have an account? <a href="signup.html">Sign Up</a>
-      </p>
+          <button class="login-submit primary-button" type="submit"><span>Log in</span><span aria-hidden="true">→</span></button>
+        </form>
 
-      <button class="translate-button" type="button" data-translate>
-        文 Translate
-      </button>
-
-      <p class="form-message" id="form-message" aria-live="polite"></p>
+        <p class="form-message" id="form-message" aria-live="polite"></p>
+        <div class="signup-prompt">New to the marketplace? <a href="signup.html">Create an account</a></div>
+        <div class="student-note"><span class="student-check">✓</span><span><strong>TTU email required</strong><small>For the Red Raider community</small></span></div>
+      </div>
     </section>
   </main>
 
+
+  <dialog id="mfa-dialog" class="mfa-dialog" aria-labelledby="mfa-title" aria-describedby="mfa-description">
+    <form id="mfa-form">
+      <div class="mfa-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
+      <h2 id="mfa-title">Two-step verification</h2>
+      <p id="mfa-description">Enter the six-digit code from your authenticator app.</p>
+      <label for="mfa-code">Verification code</label>
+      <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+      <p id="mfa-error" role="alert"></p>
+      <button class="mfa-verify" type="submit">Verify and continue</button>
+      <button class="mfa-cancel" type="button">Cancel</button>
+    </form>
+  </dialog>
   <script src="js/main.js"></script>
 
-  <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-    import {
-      getAuth,
-      signInWithEmailAndPassword
-    } from
-      "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCCHVucEXI3Pk-0ph5efwGVetmp7UrX0QM",
-      authDomain: "ttu-marketplace-54100.firebaseapp.com",
-      projectId: "ttu-marketplace-54100",
-      storageBucket: "ttu-marketplace-54100.firebasestorage.app",
-      messagingSenderId: "310234466155",
-      appId: "1:310234466155:web:9ce6f95c0396ee75e3ae2e",
-      measurementId: "G-FLCF12X7TR"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    const form = document.getElementById("login-form");
-    const message = document.getElementById("form-message");
-    const emailInput = document.getElementById("login-email");
-    const passwordInput = document.getElementById("login-password");
-    const submitButton = form.querySelector('button[type="submit"]');
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      message.textContent = "";
-      submitButton.disabled = true;
-
-      const email = emailInput.value.trim().toLowerCase();
-      const password = passwordInput.value;
-
-      // Permit TTU students and the authorized development email.
-      if (
-        !email.endsWith("@ttu.edu") &&
-        email !== "mbalaemmanuel140@gmail.com"
-      ) {
-        message.textContent =
-          "Please use your TTU email or authorized development email.";
-        submitButton.disabled = false;
-        return;
-      }
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        message.textContent = "Login successful!";
-
-        window.location.href = "home.html";
-      } catch (error) {
-        const errors = {
-          "auth/invalid-credential":
-            "Incorrect email or password.",
-          "auth/user-not-found":
-            "No account found. Please sign up first.",
-          "auth/wrong-password":
-            "Incorrect email or password.",
-          "auth/invalid-email":
-            "Please enter a valid email address.",
-          "auth/too-many-requests":
-            "Too many attempts. Please try again later.",
-          "auth/network-request-failed":
-            "Network error. Check your internet connection."
-        };
-
-        message.textContent =
-          errors[error.code] ||
-          `Login failed: ${error.code || error.message}`;
-      } finally {
-        submitButton.disabled = false;
-      }
-    });
-  </script>
+  <script src="js/index-inline-2.js" type="module"></script>
 </body>
 </html>

@@ -2,12 +2,14 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Other Categories | TTU Marketplace</title>
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/marketplace-additions.css">
+<link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/responsive-base.css">
 </head><body class="market-page">
 <header class="market-header">
 <a class="market-brand" href="home.html"><img src="images/texas-tech-university-seeklogo.png" class="market-logo" alt="Texas Tech University"><strong>TTU Marketplace</strong></a>
 <nav class="main-nav"><a class="nav-item" href="home.html"><i data-lucide="house"></i><span>Home</span></a><a class="nav-item active" href="home.html#categories"><i data-lucide="grid-2x2"></i><span>Categories</span></a></nav>
-<div class="header-actions"><a class="sell-button" href="#sell">+ Sell</a></div>
+<div class="header-actions"><a class="sell-button" href="sell.html">+ Sell</a><div class="profile-menu-wrap"><button class="profile-avatar" type="button" aria-label="Open profile menu" aria-expanded="false"><span class="avatar-initials">TS</span></button></div></div>
 </header>
 <main class="home-main category-page">
 <a class="back-link" href="home.html#categories">← Back to home</a>
@@ -15,18 +17,7 @@
 <p>Explore more items listed by TTU students.</p>
 <div class="other-category-grid" id="other-category-grid"></div>
 </main>
-<script src="https://unpkg.com/lucide@latest"></script><script>if(window.lucide)lucide.createIcons();</script>
-<script>
-const moreCategories = [
- ["School Supplies","pencil"],["Sports & Outdoors","dumbbell"],["Appliances","refrigerator"],["Beauty & Personal Care","sparkles"],["Services","wrench"],["Miscellaneous","ellipsis"]
-];
-const container=document.querySelector("#other-category-grid");
-moreCategories.forEach(([name,icon])=>{
- const a=document.createElement("a");a.className="category-card";a.href="category.html?category="+encodeURIComponent(name);
- const i=document.createElement("i");i.setAttribute("data-lucide",icon);
- const strong=document.createElement("strong");strong.textContent=name;
- a.append(i,strong);container.appendChild(a);
-});
-if(window.lucide)lucide.createIcons();
-</script>
+<script src="https://unpkg.com/lucide@0.468.0"></script><script src="js/other-inline-2.js"></script>
+<script src="js/other-inline-3.js"></script>
+  <script src="js/profile.js"></script>
 </body></html>

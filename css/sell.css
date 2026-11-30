@@ -1,0 +1,248 @@
+/* Create-listing page: extends the existing TTU Marketplace visual system. */
+.sell-page {
+    min-height: calc(100vh - 58px);
+    padding: 34px 24px;
+    background: rgba(255,255,255,.96);
+}
+
+.sell-panel {
+    width: min(100%, 940px);
+    margin: 0 auto;
+    padding: 28px 30px 30px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.sell-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #ddd;
+}
+
+.sell-heading > svg {
+    width: 42px;
+    height: 42px;
+    color: var(--ttu-red);
+    stroke-width: 2.3;
+}
+
+.sell-heading h1 {
+    margin: 0 0 5px;
+    font-size: clamp(25px,3vw,34px);
+}
+
+.sell-heading p {
+    margin: 0;
+    color: #666;
+    font-size: 16px;
+}
+
+.sell-field {
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.sell-field > label:not(.photo-drop) {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.sell-field label span {
+    color: var(--ttu-red);
+}
+
+.sell-field input:not([type=file]), .sell-field select, .sell-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #c9cdd4;
+    border-radius: 7px;
+    background: #fff;
+    color: #171717;
+    font: inherit;
+}
+
+.sell-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.sell-field input:focus, .sell-field select:focus, .sell-field textarea:focus {
+    outline: 2px solid rgba(204,0,0,.2);
+    border-color: var(--ttu-red);
+}
+
+.photo-drop {
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 18px;
+    border: 2px dashed #c5c9d1;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #424854;
+    cursor: pointer;
+    text-align: center;
+}
+
+.photo-drop:hover, .photo-drop.drag-over {
+    border-color: var(--ttu-red);
+    background: #fff8f8;
+}
+
+.photo-drop svg {
+    width: 32px;
+    height: 32px;
+    color: #6b7280;
+}
+
+.photo-drop strong {
+    font-size: 15px;
+}
+
+.photo-drop span, .photo-drop small, .field-hint {
+    color: #666;
+    font-size: 13px;
+}
+
+.visually-hidden {
+    position: absolute!important;
+    width: 1px!important;
+    height: 1px!important;
+    padding: 0!important;
+    margin: -1px!important;
+    overflow: hidden!important;
+    clip: rect(0,0,0,0)!important;
+    white-space: nowrap!important;
+    border: 0!important;
+}
+
+.photo-preview {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.photo-preview:empty {
+    display: none;
+}
+
+.photo-preview figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 7px;
+    border: 1px solid #ddd;
+}
+
+.photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-preview figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 4px;
+    color: #fff;
+    background: rgba(0,0,0,.62);
+    font-size: 11px;
+    text-align: center;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 7px;
+}
+
+.sell-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0 28px;
+}
+
+.sell-form-message {
+    min-height: 20px;
+    margin: 0 0 12px;
+    color: #b00000;
+    font-size: 14px;
+}
+
+.sell-form-message.success {
+    color: #18733b;
+}
+
+.sell-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.create-listing-button, .cancel-listing-button {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.create-listing-button {
+    border: 1px solid var(--ttu-red);
+    background: var(--ttu-red);
+    color: #fff;
+}
+
+.create-listing-button:hover {
+    background: #a90000;
+}
+
+.cancel-listing-button {
+    border: 1px solid #777;
+    color: #222;
+    background: #fff;
+}
+
+.cancel-listing-button:hover {
+    background: #f3f3f3;
+}
+
+@media(max-width:650px) {
+    .sell-page {
+    padding: 18px 10px;
+    }
+    .sell-panel {
+    padding: 20px 15px;
+    }
+    .sell-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    }
+    .photo-preview {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+    .sell-heading {
+    gap: 12px;
+    }
+    .sell-heading>svg {
+    width: 34px;
+    height: 34px;
+    }
+}

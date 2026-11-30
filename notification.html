@@ -1,30 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TTU Marketplace | Notifications</title><link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTU Marketplace | Notifications</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/profile.css">
+  
+<link rel="stylesheet" href="css/notification-inline.css">
+<link rel="stylesheet" href="css/notification-badges.css">
+<link rel="stylesheet" href="css/responsive-base.css">
 </head>
 <body class="market-page">
   <header class="market-header">
-    <a class="market-brand" href="home.html"><span class="logo-placeholder small">TTU</span><strong>TTU Marketplace</strong></a>
+    <a class="market-brand" href="home.html"><img src="images/texas-tech-university-seeklogo.png" class="market-logo" alt="Texas Tech University"><strong>TTU Marketplace</strong></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-item" href="home.html"><span>⌂</span>Home</a>
-      <a class="nav-item" href="home.html#categories"><span>▦</span>Categories</a>
-      <a class="nav-item" href="home.html#search"><span>⌕</span>Search</a>
-      <a class="nav-item" href="#saved"><span>♡</span>Save</a>
-      <a class="nav-item" href="#messages"><span>▤</span>Messages</a>
+      <a class="nav-item" href="home.html"><i data-lucide="house"></i><span>Home</span></a>
+      <a class="nav-item" href="categories.html"><i data-lucide="grid-2x2"></i><span>Categories</span></a>
+      <a class="nav-item" href="Saved.html"><i data-lucide="heart"></i><span>Save</span></a>
+      <a class="nav-item" href="messages.html"><i data-lucide="messages-square"></i><span>Messages</span></a>
+      <!-- Bell is directly after Messages. Do not modify the existing .main-nav gap. -->
+      <a class="nav-item active" href="notification.html" aria-current="page"><i data-lucide="bell"></i><span>Notifications</span><span class="nav-bell-count" id="nav-bell-count" aria-label="Unread notifications"></span></a>
     </nav>
-    <a class="sell-button" href="#sell">+ Sell</a>
-    <a class="avatar-placeholder" href="index.html" aria-label="Account">🙂</a>
+    <div class="header-actions"><a class="sell-button" href="sell.html">+ Sell</a><div class="profile-menu-wrap"><button class="profile-avatar" type="button" aria-label="Open profile menu" aria-expanded="false"><span class="avatar-initials">TS</span></button></div></div>
   </header>
+
   <main class="notifications-main">
-    <div class="notifications-heading"><h1>Notifications</h1><div><button class="translate-button" type="button" data-translate>文</button><button class="mark-read" id="mark-all-read" type="button">Mark All as Read</button></div></div>
-    <section class="notification-list" aria-label="Notifications">
-      <article class="notification unread"><span class="notification-icon message-icon">▤</span><div class="notification-copy"><strong>John Smith replied to a message</strong><p>Yes it is available</p></div><time>2h ago</time><span class="chevron">›</span></article>
-      <article class="notification unread"><span class="notification-icon heart-icon">♥</span><div class="notification-copy"><strong>Someone saved your listing</strong><p>Your listing “Desk chair” was saved<br>by a student</p></div><time>5h ago</time><span class="chevron">›</span></article>
-      <article class="notification"><span class="notification-icon sold-icon">✓</span><div class="notification-copy"><strong>Your listing was sold</strong><p>Your “TI-84 Calculator” was sold</p></div><time>23h ago</time><span class="chevron">›</span></article>
-      <article class="notification unread"><span class="notification-icon message-icon">▤</span><div class="notification-copy"><strong>New Message</strong><p>Ashton Connor sent you a message<br>about “PS5”</p></div><time>5d ago</time><span class="chevron">›</span></article>
-    </section>
+    <div class="notifications-heading">
+      <h1>Notifications</h1>
+      <div class="notification-controls" id="notification-controls" hidden>
+        <button class="mark-read-button" id="mark-all-read" type="button">Mark All as Read</button>
+      </div>
+    </div>
+    <section class="notification-list" id="notification-list" aria-label="Your notifications"></section>
+    <p id="notification-feedback" class="notification-feedback" role="status">Loading notifications…</p>
+    <button id="notification-more" class="mark-read-button" hidden>Load more</button>
   </main>
-  <script src="js/main.js"></script>
-</body></html>
+
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script type="module" src="js/notifications.js"></script>
+  <script src="js/notification-inline-3.js"></script>
+  <script src="js/profile.js"></script>
+<script type="module" src="js/notification-badges.js"></script>
+</body>
+</html>

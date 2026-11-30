@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTU Marketplace | Messages</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/messages.css">
+<link rel="stylesheet" href="css/notification-badges.css">
+<link rel="stylesheet" href="css/responsive-base.css">
+<link rel="stylesheet" href="css/people.css"><link rel="stylesheet" href="css/new-message.css">
+</head>
+<body class="market-page messages-page">
+  <!-- This page intentionally does not include .market-header. The normal top nav remains on other pages. -->
+  <div class="messages-layout">
+    <aside class="messages-sidebar" aria-label="Marketplace navigation">
+      <a class="messages-side-brand" href="home.html" aria-label="TTU Marketplace home">
+        <img src="images/texas-tech-university-seeklogo.png" alt="Texas Tech University">
+        <span>TTU<br><strong>MARKETPLACE</strong></span>
+      </a>
+      <a class="messages-sell-button" href="sell.html"><i data-lucide="tag"></i><span>Sell an Item</span></a>
+      <nav class="messages-side-nav">
+        <a href="home.html"><i data-lucide="house"></i><span>Home</span></a>
+        <a href="my-listings.html"><i data-lucide="shopping-bag"></i><span>My Listings</span></a>
+        <a class="active" href="messages.html" aria-current="page"><i data-lucide="messages-square"></i><span>Messages</span></a>
+        <a href="notification.html"><i data-lucide="bell"></i><span>Notifications</span></a>
+        <a href="settings.html"><i data-lucide="settings"></i><span>Settings</span></a>
+      </nav>
+      <a class="messages-logout" href="index.html"><i data-lucide="log-out"></i><span>Logout</span></a>
+    </aside>
+
+    <main class="messages-main">
+      <section class="messages-panel" aria-label="Messages">
+        <div class="messages-panel-head">
+          <h1>Messages</h1>
+          <button type="button" class="people-action" id="new-message">New Message</button><label class="conversation-search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="conversation-search" type="search" placeholder="Search conversations..." aria-label="Search conversations" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="messages-workspace">
+          <section class="conversation-list" aria-label="Conversation list">
+            <p id="messaging-error" role="status" hidden></p><div id="conversation-items" class="conversation-items" aria-live="polite"></div><button id="more-conversations" hidden>Load more</button>
+            <div id="conversation-empty" class="conversation-empty">
+              <i data-lucide="messages-square" aria-hidden="true"></i>
+              <strong>No conversations yet</strong>
+              <p>Start a conversation with another student or contact a seller.</p>
+            </div>
+          </section>
+
+          <section class="chat-area" aria-label="Conversation">
+            <div id="chat-empty" class="chat-empty">
+              <div class="chat-empty-icon"><i data-lucide="message-circle" aria-hidden="true"></i></div>
+              <h2>Your messages</h2>
+              <p>Select a conversation to read and reply.</p>
+            </div>
+            <div id="active-chat" class="active-chat" hidden>
+              <header class="chat-header">
+                <button type="button" id="back-to-inbox" aria-label="Back to conversations">←</button>
+                <div class="chat-person">
+                  <div id="chat-avatar" class="person-avatar"></div>
+                  <div><strong id="chat-name"></strong><small id="chat-status"></small></div>
+                </div>
+                <a id="chat-profile" class="chat-more" aria-label="View seller profile"><i data-lucide="user-round"></i></a>
+              </header>
+              <div id="chat-listing" class="chat-listing" hidden></div>
+              <button id="older-messages" hidden>Load older messages</button><div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+              <form id="message-form" class="message-composer">
+                <button type="button" class="composer-attach" aria-label="Attachment (not connected yet)" disabled><i data-lucide="paperclip"></i></button>
+                <input id="message-input" maxlength="2000" type="text" placeholder="Type a message..." autocomplete="off" disabled aria-label="Type a message">
+                <button class="composer-send" type="submit" aria-label="Send message" disabled><i data-lucide="send"></i></button>
+              </form>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="new-message-dialog" aria-labelledby="new-message-title">
+    <div class="new-message-header">
+      <h2 id="new-message-title">New Message</h2>
+      <button type="button" id="new-message-close" aria-label="Close">×</button>
+    </div>
+    <label for="new-message-query">To:</label>
+    <input id="new-message-query" type="search" maxlength="60" placeholder="Search name or username" autocomplete="off">
+    <p id="new-message-status" role="status">Enter at least two characters.</p>
+    <div id="new-message-results"></div>
+    <button type="button" id="new-message-more" hidden>Load more</button>
+  </dialog>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script src="js/messages-inline-2.js"></script>
+  <script type="module" src="js/messages.js"></script>
+<script type="module" src="js/notification-badges.js"></script>
+<script type="module" src="js/report-links.js"></script></body>
+</html>
