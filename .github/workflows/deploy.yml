@@ -38,7 +38,7 @@ jobs:
         run: python -X utf8 scripts/build_website.py
 
       - name: Upload website artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: marketplace-website
           path: dist/
@@ -64,14 +64,15 @@ jobs:
 
     steps:
       - name: Download validated website
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v4
         with:
           name: marketplace-website
           path: dist/
-	      - name: Diagnose GitHub OIDC identity
+
+      - name: Diagnose GitHub OIDC identity
         shell: bash
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import os
           import json
           import base64
@@ -95,20 +96,12 @@ jobs:
               base64.urlsafe_b64decode(payload)
           )
 
-          for key in [
-              "iss",
-              "aud",
-              "sub",
-              "repository",
-              "ref",
-              "workflow",
-              "event_name"
-          ]:
+          for key in ["iss", "aud", "sub", "repository", "ref"]:
               print(f"{key}: {claims.get(key)}")
           PY
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
