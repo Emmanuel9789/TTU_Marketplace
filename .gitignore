@@ -1,26 +1,112 @@
-# Deployment packages
+
+# TTU Marketplace - Git Ignore Configuration
+
+# AWS deployment packages
 *.zip
+*.tar
+*.tar.gz
+*.whl
+.aws-sam/
+.serverless/
+deployment/
+dist/
+build/
+package/
 
-# Python generated files
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
+# AWS credentials
+.aws/
+credentials
+aws-credentials.json
 
-# JavaScript dependencies
-node_modules/
-
-# Credentials and secrets
+# Environment variables
 .env
 .env.*
 !.env.example
-.aws/
+!.env.template
+
+# Private keys and certificates
 *.pem
 *.key
-*serviceAccountKey*.json
-*firebase-adminsdk*.json
+*.p12
+*.pfx
 
-# Operating system files
-.DS_Store
+# Firebase credentials
+*firebase-adminsdk*.json
+*serviceAccountKey*.json
+*service-account*.json
+firebase-debug.log
+.firebase/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.dist-info/
+.eggs/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript dependencies
+node_modules/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Browser testing
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+test-results/
+blob-report/
+coverage/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Local databases and data exports
+*.sqlite
+*.sqlite3
+*.db
+database-exports/
+dynamodb-exports/
+backups/
+
+# IDE and editor configurations
+.vscode/
+.idea/
+*.code-workspace
+
+# Windows generated files
 Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS generated files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# TTU Marketplace legacy files
+/Video/
+/reference-backend/
