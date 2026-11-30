@@ -1,0 +1,26 @@
+# Deployment packages
+*.zip
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# JavaScript dependencies
+node_modules/
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+
+# Operating system files
+.DS_Store
+Thumbs.db

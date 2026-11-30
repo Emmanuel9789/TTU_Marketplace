@@ -37,8 +37,8 @@ for path in sorted(ROOT.rglob('*')):
         elif path.suffix == '.js':
             counts['javascript'] += 1
             result = subprocess.run(['node', '--input-type=module', '--check'],
-                                    input=path.read_text(encoding='utf-8-sig'),
-                                    text=True, capture_output=True)
+                                    input=path.read_text(encoding='utf-8'),
+                                    text=True, encoding="utf-8", capture_output=True)
             if result.returncode:
                 errors.append(f'{path.relative_to(ROOT)}: {result.stderr}')
         elif path.suffix == '.html':
