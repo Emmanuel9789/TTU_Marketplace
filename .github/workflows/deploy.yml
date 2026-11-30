@@ -1,0 +1,124 @@
+
+name: Deploy TTU Marketplace
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ttu-marketplace-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate and package website
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Validate source
+        run: python -X utf8 tests/validate_project.py
+
+      - name: Build website
+        run: python -X utf8 scripts/build_website.py
+
+      - name: Upload website artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketplace-website
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy website to AWS
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      WEBSITE_BUCKET: ${{ vars.S3_WEBSITE_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+
+    steps:
+      - name: Download validated website
+        uses: actions/download-artifact@v4
+        with:
+          name: marketplace-website
+          path: dist/
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: TTUMarketplaceDeployment
+
+      - name: Verify deployment identity
+        run: aws sts get-caller-identity
+
+      - name: Preview deployment
+        run: |
+          aws s3 sync dist/ \
+            "s3://$WEBSITE_BUCKET/" \
+            --dryrun
+
+      - name: Deploy website
+        run: |
+          aws s3 sync dist/ \
+            "s3://$WEBSITE_BUCKET/" \
+            --cache-control "public,max-age=300" \
+            --no-progress
+
+      - name: Invalidate CloudFront cache
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*" \
+            --query "Invalidation.Id" \
+            --output text)
+
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --id "$INVALIDATION_ID"
+
+      - name: Verify deployed website
+        run: |
+          curl --fail --silent --show-error \
+            --retry 3 \
+            --retry-delay 5 \
+            --output /tmp/marketplace.html \
+            "$WEBSITE_URL/"
+
+          grep -qi "<html" /tmp/marketplace.html
+
+          echo "Website availability test passed."
+
+      - name: Deployment summary
+        run: |
+          echo "## TTU Marketplace deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "Website: $WEBSITE_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployment completed successfully." >> "$GITHUB_STEP_SUMMARY"
