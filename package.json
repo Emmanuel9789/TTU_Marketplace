@@ -1,0 +1,27 @@
+{
+  "name": "ttu_marketplace_current",
+  "version": "1.0.0",
+  "description": "TTU Marketplace is a web application I built for the Texas Tech University community to buy and sell items such as textbooks, furniture, electronics, and school supplies.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Emmanuel9789/TTU_Marketplace.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Emmanuel9789/TTU_Marketplace/issues"
+  },
+  "homepage": "https://github.com/Emmanuel9789/TTU_Marketplace#readme",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "html-minifier-terser": "8.0.0"
+  }
+}
