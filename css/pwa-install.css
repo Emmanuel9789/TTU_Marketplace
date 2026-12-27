@@ -1,0 +1,44 @@
+.pwa-install {
+    text-align: center;
+    margin: 16px auto;
+    padding: 0 12px;
+}
+
+.pwa-install[hidden],
+.pwa-install p[hidden] {
+    display: none;
+}
+
+.pwa-install-button {
+    background: transparent;
+    color: #cc0000;
+    border: 1px solid #cc0000;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pwa-install-button:hover {
+    background: #cc0000;
+    color: #ffffff;
+}
+
+.pwa-install-button:focus-visible {
+    outline: 2px solid #cc0000;
+    outline-offset: 3px;
+}
+
+.pwa-install-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.pwa-install p {
+    max-width: 380px;
+    margin: 10px auto;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+}
