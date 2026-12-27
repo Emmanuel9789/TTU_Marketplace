@@ -1,5 +1,5 @@
 import { request } from "./listings-api.js";
-import { signInWithCognito as signIn, forgotCognitoPassword as sendPasswordReset } from "./cognito-auth.js";
+import { signInWithCognito as signIn, forgotCognitoPassword as sendPasswordReset, clearCognitoSession } from "./cognito-auth.js";
 
 const form = document.getElementById("login-form");
 const message = document.getElementById("form-message");
@@ -7,6 +7,8 @@ const emailInput = document.getElementById("login-email");
 const passwordInput = document.getElementById("login-password");
 const submitButton = form.querySelector('button[type="submit"]');
 const resetButton = document.getElementById("forgot-password");
+const pendingEmail = sessionStorage.getItem("ttuCognitoSignupPendingEmail");
+if (pendingEmail && /^[^\s@]+@ttu\.edu$/i.test(pendingEmail)) emailInput.value = pendingEmail;
 
 resetButton.addEventListener("click", async () => {
   const email = emailInput.value.trim().toLowerCase();
@@ -39,19 +41,30 @@ form.addEventListener("submit", async event => {
     submitButton.disabled = false;
     return;
   }
+  let signedIn = false;
   try {
     const result = await signIn(email, passwordInput.value, askCode);
+    signedIn = true;
     const part = result.AccessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const groups = JSON.parse(atob(part))["cognito:groups"] || [];
     if (groups.includes("Administrators")) {
       await request("/admin/session");
+      sessionStorage.removeItem("ttuCognitoSignupPendingEmail");
       window.location.replace("admin.html");
       return;
     }
+    await request("/profile"); // Validate live membership; recover a missing verified profile.
+    sessionStorage.removeItem("ttuCognitoSignupPendingEmail");
     message.textContent = "Login successful!";
     message.classList.add("success");
     window.location.href = "home.html";
   } catch (error) {
+    if (signedIn) clearCognitoSession();
+    if (error.code === "UserNotConfirmedException") {
+      sessionStorage.setItem("ttuCognitoSignupPendingEmail", email);
+      window.location.assign("verify-email.html");
+      return;
+    }
     message.textContent = error.message || "Login failed. Please try again.";
   } finally {
     submitButton.disabled = false;

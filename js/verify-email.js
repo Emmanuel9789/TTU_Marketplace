@@ -1,90 +1,87 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import {
-  getAuth,
-  isSignInWithEmailLink,
-  signInWithEmailLink
-} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { verifyFirebaseEmail } from "./api.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCCHVucEXI3Pk-0ph5efwGVetmp7UrX0QM",
-  authDomain: "ttu-marketplace-54100.firebaseapp.com",
-  projectId: "ttu-marketplace-54100",
-  storageBucket: "ttu-marketplace-54100.firebasestorage.app",
-  messagingSenderId: "310234466155",
-  appId: "1:310234466155:web:9ce6f95c0396ee75e3ae2e",
-  measurementId: "G-FLCF12X7TR"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+import { confirmSignup, resendCode, normalizeEmail, isTtuEmail, PENDING_EMAIL } from "./cognito-signup.js";
+import { showMessage } from "./signup-ui.js";
 
 const form = document.getElementById("verify-form");
+const emailInput = document.getElementById("verification-email");
+const codeInput = document.getElementById("verification-code");
+const verifyButton = document.getElementById("verify-button");
+const resendButton = document.getElementById("resend-code");
 const message = document.getElementById("verify-message");
-const emailDisplay = document.getElementById("email-display");
-const intro = document.querySelector(".auth-flow-intro");
+let busy = false;
+let resendUntil = 0;
+let interval;
 
-// The old six-digit code form is no longer used with Firebase email links.
-if (form) {
-  form.hidden = true;
+emailInput.value = sessionStorage.getItem(PENDING_EMAIL) || "";
+codeInput.addEventListener("input", () => {
+  codeInput.value = codeInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+});
+
+function updateButtons() {
+  verifyButton.disabled = busy;
+  const remaining = Math.max(0, Math.ceil((resendUntil - Date.now()) / 1000));
+  resendButton.disabled = busy || remaining > 0;
+  resendButton.textContent = remaining > 0 ? `Resend code (${remaining}s)` : "Resend code";
+  if (remaining === 0 && interval) {
+    clearInterval(interval);
+    interval = undefined;
+  }
 }
 
-if (intro) {
-  intro.textContent =
-    "Check your Texas Tech inbox and open the secure sign-in link. This page will finish verifying your email automatically.";
-}
-
-async function completeEmailVerification() {
-  if (!isSignInWithEmailLink(auth, window.location.href)) {
-    const savedEmail = sessionStorage.getItem("pendingSignupEmail");
-
-    if (savedEmail) {
-      emailDisplay.textContent = savedEmail;
-    }
-
-    message.textContent =
-      "A verification link has been sent. Open the link in your email to continue.";
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  const email = normalizeEmail(emailInput.value);
+  const code = codeInput.value.trim();
+  showMessage(message, "");
+  if (!isTtuEmail(email) || !/^[0-9]{6}$/.test(code)) {
+    showMessage(message, "Enter your TTU email and six-digit verification code.");
     return;
   }
-
-  const email = sessionStorage.getItem("pendingSignupEmail");
-
-  if (!email) {
-    message.textContent =
-      "Your email address is missing. Please return to signup and request a new verification link.";
-    return;
-  }
-
-  emailDisplay.textContent = email;
-  message.textContent = "Verifying your email…";
-
+  busy = true;
+  updateButtons();
+  verifyButton.textContent = "Verifying…";
   try {
-    const credential = await signInWithEmailLink(
-      auth,
-      email,
-      window.location.href
-    );
-
-    const firebaseIdToken = await credential.user.getIdToken(true);
-    const result = await verifyFirebaseEmail(firebaseIdToken);
-
-    if (!result.registrationTicket) {
-      throw new Error("The server did not return a registration ticket.");
-    }
-
-    sessionStorage.setItem("registrationTicket", result.registrationTicket);
-    sessionStorage.setItem(
-      "registrationTicketExpiresAt",
-      String(result.expiresAt || "")
-    );
-
-    window.location.replace("create-account.html");
+    await confirmSignup(email, code);
+    sessionStorage.setItem(PENDING_EMAIL, email);
+    window.location.replace("verified.html");
   } catch (error) {
-    console.error("Email verification error:", error);
-    message.textContent =
-      error.message ||
-      "Email verification failed. Please return to signup and try again.";
+    const detail = error.code === "NotAuthorizedException"
+      ? "This account might already be confirmed. Try signing in on the login page."
+      : error.message;
+    showMessage(message, detail);
+  } finally {
+    busy = false;
+    verifyButton.textContent = "Verify email";
+    updateButtons();
   }
-}
+});
 
-completeEmailVerification();
+resendButton.addEventListener("click", async () => {
+  if (busy || Date.now() < resendUntil) return;
+  const email = normalizeEmail(emailInput.value);
+  showMessage(message, "");
+  if (!isTtuEmail(email)) {
+    showMessage(message, "Enter a valid @ttu.edu email first.");
+    emailInput.focus();
+    return;
+  }
+  busy = true;
+  updateButtons();
+  try {
+    const result = await resendCode(email);
+    if (result.CodeDeliveryDetails?.DeliveryMedium !== "EMAIL") {
+      throw new Error("Cognito did not report email delivery. Check your marketplace pool settings.");
+    }
+    sessionStorage.setItem(PENDING_EMAIL, email);
+    codeInput.value = "";
+    showMessage(message, "Cognito accepted the resend request. Check your TTU inbox and junk folder.", true);
+    resendUntil = Date.now() + 30000;
+    interval = setInterval(updateButtons, 1000);
+    codeInput.focus();
+  } catch (error) {
+    showMessage(message, error.message);
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+});
