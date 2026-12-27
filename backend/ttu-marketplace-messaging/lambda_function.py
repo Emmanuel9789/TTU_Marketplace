@@ -1,3 +1,4 @@
+from ttu_membership import require_member, MembershipError, failure, verified_ttu_attributes
 import os,json,time,uuid,hashlib,logging
 from datetime import datetime,timezone
 import boto3
@@ -134,6 +135,7 @@ def lambda_handler(event,context):
  try:
   claims=event.get('requestContext',{}).get('authorizer',{}).get('jwt',{}).get('claims',{}); u=claims.get('sub')
   if not u or claims.get('token_use')!='access': return out(401,{'message':'Unauthorized'})
+  require_member(event)
   if moderation_suspended(u): return out(403,{'message':'Your marketplace access is suspended. Contact support for assistance.'})
   route=event.get('routeKey'); q=event.get('queryStringParameters') or {}; cid=(event.get('pathParameters') or {}).get('id',''); body=json.loads(event.get('body') or '{}')
   if not isinstance(body,dict): raise Bad(400,'Invalid body')
@@ -200,6 +202,7 @@ def lambda_handler(event,context):
     if e.response['Error']['Code']!='ConditionalCheckFailedException': raise
    return out(200,{})
   raise Bad(404,'Route not found')
+ except MembershipError as e: return failure(e)
  except Bad as e: return out(e.code,{'message':e.msg})
  except (ValueError,TypeError,AttributeError): return out(400,{'message':'Invalid request'})
  except Exception: logging.exception('Messaging request failed'); return out(500,{'message':'Messaging temporarily unavailable'})

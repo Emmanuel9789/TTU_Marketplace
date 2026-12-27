@@ -1,3 +1,4 @@
+from ttu_membership import require_member, MembershipError, failure, verified_ttu_attributes
 import os, json, uuid, hashlib, time, logging
 from datetime import datetime, timezone
 import boto3
@@ -79,9 +80,12 @@ def lambda_handler(event, context):
     if not user or claims.get('token_use') != 'access':
         return {'statusCode':401,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Unauthorized'})}
     try:
+        member = require_member(event)
         if user and moderation_suspended(user):
             return {'statusCode':403,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Your marketplace access is suspended.'})}
         return _original_marketplace_handler(event, context)
+    except MembershipError as error:
+        return failure(error)
     except Exception:
         import logging
         logging.exception('Marketplace request failed')

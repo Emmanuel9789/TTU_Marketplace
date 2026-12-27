@@ -1,3 +1,5 @@
+from ttu_membership import require_member, MembershipError, failure, verified_ttu_attributes
+from profile_provisioning import initialize_profile
 import base64
 import json
 import os
@@ -62,7 +64,7 @@ def get_claims(event):
     )
 
 
-def lambda_handler(event, context):
+def lambda_handler(event, context, member):
     claims = get_claims(event)
     user_id = claims.get("sub")
     if not user_id:
@@ -95,7 +97,11 @@ def lambda_handler(event, context):
             result = table.get_item(Key={"user_id": user_id}, ConsistentRead=True)
             item = result.get("Item")
             if not item:
-                return response(404, {"message": "Profile not found"})
+                # Recovery if confirmation succeeded but the trigger failed.
+                # The outer wrapper already validated live membership and suspension.
+                item = initialize_profile(table, user_id, member["email"])
+                if not item:
+                    return response(503, {"message": "Profile initialization is temporarily unavailable"})
             # Return only profile fields; never expose internal account metadata.
             return response(200, public_profile(item, user_id))
         except ClientError:
@@ -278,9 +284,12 @@ def lambda_handler(event, context):
     if not user or claims.get('token_use') != 'access':
         return {'statusCode':401,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Unauthorized'})}
     try:
+        member = require_member(event)
         if user and moderation_suspended(user):
             return {'statusCode':403,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':_moderation_json.dumps({'message':'Your marketplace access is suspended.'})}
-        return _original_marketplace_handler(event, context)
+        return _original_marketplace_handler(event, context, member)
+    except MembershipError as error:
+        return failure(error)
     except Exception:
         import logging
         logging.exception('Marketplace request failed')

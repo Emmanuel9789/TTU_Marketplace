@@ -1,3 +1,4 @@
+from ttu_membership import require_member, MembershipError, failure, verified_ttu_attributes
 import os,json,uuid,time,logging,base64,hashlib
 from datetime import datetime,timezone,timedelta
 import boto3
@@ -55,10 +56,12 @@ def complete_mfa(b):
  try:
   r=C.respond_to_auth_challenge(ClientId=os.environ['USER_POOL_CLIENT_ID'],ChallengeName='SOFTWARE_TOKEN_MFA',Session=session,ChallengeResponses={'USERNAME':username,'SOFTWARE_TOKEN_MFA_CODE':code})
   result=r['AuthenticationResult']; token=result['AccessToken']; user=C.get_user(AccessToken=token)
+  verified_ttu_attributes(user)
   if 'Administrators' in groups(user['Username']):
    sub=next(x['Value'] for x in user['UserAttributes'] if x['Name']=='sub')
    A.put_item(Item={**token_key(token),'actor':sub,'expires_at':int(time.time())+int(result['ExpiresIn'])})
   return out(200,{'AuthenticationResult':result})
+ except MembershipError as e: return failure(e)
  except (ClientError,KeyError,StopIteration): return out(401,{'message':'Verification failed. Sign in again and retry.'})
 
 def compute_statistics():
@@ -101,7 +104,7 @@ def handler(e,ctx):
   cl=e.get('requestContext',{}).get('authorizer',{}).get('jwt',{}).get('claims',{}); route=e.get('routeKey'); q=e.get('queryStringParameters') or {}; b=json.loads(e.get('body') or '{}'); username=cl.get('username')
   if route=='POST /admin/mfa-complete': return complete_mfa(b)
   if cl.get('token_use')!='access' or not cl.get('sub'): return out(401,{'message':'Please sign in again.'})
-  actor=uid(cl['sub'])
+  member=require_member(e); actor=uid(cl['sub'])
   if route=='GET /marketplace/notices':
    return out(200,{'announcements':page(A,{},KeyConditionExpression=Key('pk').eq('ANNOUNCEMENT'),ScanIndexForward=False)['items'],'warnings':page(A,{},KeyConditionExpression=Key('pk').eq('WARNING#'+actor),ScanIndexForward=False)['items']})
   if not username or not C.admin_get_user(UserPoolId=POOL,Username=username)['Enabled'] or 'Administrators' not in groups(username): return out(403,{'message':'Administrator access required.'})
@@ -110,8 +113,7 @@ def handler(e,ctx):
    token=header[7:] if header.lower().startswith('bearer ') else ''
    proof=get(A,token_key(token)) if token else None
    if not proof or proof.get('actor')!=actor or proof.get('expires_at',0)<=time.time(): return out(403,{'message':'Administrator MFA required. Sign out and sign in again.'})
-   try: live=C.get_user(AccessToken=token)
-   except ClientError: return out(403,{'message':'Session revoked. Sign in again.'})
+   live=member['live']
    if 'SOFTWARE_TOKEN_MFA' not in live.get('UserMFASettingList',[]): return out(403,{'message':'Administrator authenticator required.'})
   if route=='GET /admin/session': return out(200,{'administrator':True})
   if route=='GET /admin/stats': return out(200,statistics())
@@ -157,6 +159,7 @@ def handler(e,ctx):
   elif action=='announce': transact(put({'pk':'ANNOUNCEMENT','sk':now()+'#'+str(uuid.uuid4()),'title':text(b,'title',100),'message':reason}),audit(actor,action,'marketplace',reason))
   else: return out(400,{'message':'Invalid action.'})
   return out(200,{'saved':True})
+ except MembershipError as e: return failure(e)
  except (ValueError,TypeError,AssertionError,KeyError): return out(400,{'message':'Check the information and try again.'})
  except ClientError as err:
   logging.exception('Admin request failed'); return out(409 if err.response['Error']['Code']=='TransactionCanceledException' else 500,{'message':'Unable to complete the request. Refresh and try again.'})

@@ -1,4 +1,6 @@
-# Student discovery and messaging — installation
+# Student discovery and messaging — historical installation notes
+
+> Historical migration instructions for the existing discovery feature, not a current full deployment guide. Do not reapply to the running marketplace. See `README.md` and `backend/README.md` for the current Cognito architecture and backend source layout.
 Back up deployed code and frontend. Keep .git. Deploy during a maintenance window: old profile writers do not maintain username reservations. Do not publish backend or this file with the website.
 
 1. DynamoDB > ttu-marketplace-profiles > Indexes > Create index. Create `people-name-index` with partition key `search_partition` (String), sort key `name_search` (String), projection All. Create `people-username-index` with same partition key and sort key `username_search` (String), projection All. Wait for Active. These indexes add storage/write costs; no guarantee of zero cost.
