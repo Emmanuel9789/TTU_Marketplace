@@ -7,7 +7,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#cc0000">
   <link rel="apple-touch-icon" href="./images/marketplace-icon-192.png">
-  <script src="./js/pwa-register.js" defer></script>
+  <link rel="stylesheet" href="./css/pwa-install.css">
+  <script src="./js/pwa-install.js" defer></script>
   
   <title>TTU Marketplace | Buy and Sell at Texas Tech</title>
   <meta name="description" content="Buy and sell textbooks, furniture, electronics and more within the Texas Tech University community. Verified TTU email required.">
@@ -77,6 +78,12 @@
         <p class="form-message" id="form-message" aria-live="polite"></p>
         <div class="signup-prompt">New to the marketplace? <a href="signup.html">Create an account</a></div>
         <div class="student-note"><span class="student-check">✓</span><span><strong>TTU email required</strong><small>For the Red Raider community</small></span></div>
+        <div class="pwa-install" data-pwa-install hidden>
+          <button class="pwa-install-button" type="button">
+            Install TTU Marketplace
+          </button>
+          <p hidden role="status"></p>
+        </div>
       </div>
     </section>
   </main>

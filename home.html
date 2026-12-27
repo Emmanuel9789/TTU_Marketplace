@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TTU Marketplace | Home</title>
-  <script src="./js/pwa-register.js" defer></script>
+  <link rel="stylesheet" href="./css/pwa-install.css">
+  <script src="./js/pwa-install.js" defer></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#cc0000">
   <link rel="apple-touch-icon" href="./images/marketplace-icon-192.png">
@@ -69,6 +70,13 @@
         </form>
       </div>
     </section>
+
+    <div class="pwa-install" data-pwa-install hidden>
+      <button class="pwa-install-button" type="button">
+        Install TTU Marketplace
+      </button>
+      <p hidden role="status"></p>
+    </div>
 
     <section class="home-section" id="categories">
       <div class="section-heading">
