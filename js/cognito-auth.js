@@ -1,5 +1,5 @@
-const REGION = "us-east-1";
-const CLIENT_ID = "46t2doea9l0or8mbi8abo7r52n";
+export const REGION = "us-east-1";
+export const CLIENT_ID = "46t2doea9l0or8mbi8abo7r52n";
 const COGNITO_URL = `https://cognito-idp.${REGION}.amazonaws.com/`;
 
 const KEYS = {
@@ -28,7 +28,7 @@ async function cognitoRequest(target, parameters) {
     const messages = {
       NotAuthorizedException: "Incorrect email or password.",
       UserNotFoundException: "No account found. Please sign up first.",
-      UserNotConfirmedException: "Your account is not confirmed. Please contact support.",
+      UserNotConfirmedException: "Your account is not confirmed. Please verify your email.",
       PasswordResetRequiredException: "Your password must be reset before signing in.",
       TooManyRequestsException: "Too many attempts. Please wait and try again.",
       LimitExceededException: "Too many requests. Please try again later."
@@ -42,7 +42,10 @@ async function cognitoRequest(target, parameters) {
 
 function saveSession(authenticationResult, email) {
   const now = Math.floor(Date.now() / 1000);
-  if (email && email !== sessionStorage.getItem(KEYS.email)) sessionStorage.removeItem("ttuMarketplaceProfile");
+  if (email && email !== sessionStorage.getItem(KEYS.email)) {
+    sessionStorage.removeItem("ttuMarketplaceProfile");
+    sessionStorage.removeItem(KEYS.refreshToken);
+  }
   sessionStorage.setItem(KEYS.idToken, authenticationResult.IdToken || "");
   sessionStorage.setItem(KEYS.accessToken, authenticationResult.AccessToken || "");
   if (authenticationResult.RefreshToken) {
@@ -174,4 +177,10 @@ export async function globalSignOutStrict() {
   await cognitoRequest("GlobalSignOut", {AccessToken:token});
   Object.values(KEYS).forEach(key => sessionStorage.removeItem(key));
     sessionStorage.removeItem("ttuMarketplaceProfile");
+}
+
+// Local cleanup only; do not revoke all the user's other sessions.
+export function clearCognitoSession() {
+  Object.values(KEYS).forEach(key => sessionStorage.removeItem(key));
+  sessionStorage.removeItem("ttuMarketplaceProfile");
 }
