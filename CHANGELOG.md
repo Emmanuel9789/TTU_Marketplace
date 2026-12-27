@@ -6,10 +6,16 @@ This project follows Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+- Replaced Firebase-based registration with Cognito email-code sign-up and confirmation.
+- Added Pre Sign-up TTU email enforcement and Post Confirmation profile provisioning.
+- Applied verified TTU membership checks to protected backend functions.
+- Removed retired registration source and synchronized active Lambda source with deployed package hashes.
+- Kept existing production frontend design and deployment workflow.
+
 ### Planned
 - Permanent account deletion.
 - Transactional database statistics counters.
-- Production hosting and deployment.
 - Final security and accessibility testing.
 - Multi-user integration testing.
 

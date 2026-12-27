@@ -21,22 +21,26 @@ Access is designed around verified `@ttu.edu` email addresses.
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python, AWS Lambda, API Gateway HTTP API |
 | Database | Amazon DynamoDB |
-| Authentication | Amazon Cognito, Firebase email verification |
+| Authentication | Amazon Cognito (email verification and authentication) |
 | Image storage | Amazon S3 |
-| Permissions and configuration | AWS IAM, Systems Manager Parameter Store |
+| Permissions and configuration | AWS IAM and Lambda environment configuration |
 | Logging | Amazon CloudWatch |
 
 ## Architecture
 
 ```text
-Browser ── Cognito / Firebase email verification
+Browser ── CloudFront ── S3 (website)
    │
-   └── API Gateway ── Lambda ── DynamoDB
-                         │
-                         └── S3 (private images)
+   ├── Cognito (sign-up, email code, login)
+   │      ├── Pre Sign-up Lambda (TTU email restriction)
+   │      └── Post Confirmation Lambda ── DynamoDB (profiles)
+   │
+   └── API Gateway (JWT authorizer) ── Lambda ── DynamoDB
+                                          │
+                                          └── S3 (private images)
 ```
 
-Firebase is used during email verification. Cognito manages marketplace accounts and login. Protected API requests use Cognito access tokens. Images are uploaded to private S3 storage using temporary presigned URLs.
+Cognito sends verification codes and manages marketplace accounts and login. The pre-sign-up trigger rejects non-TTU email addresses without auto-confirming them. After successful sign-up confirmation, the post-confirmation trigger initializes the marketplace profile. Protected API requests use Cognito access tokens; the backend also checks verified TTU membership and account status. Images are uploaded to private S3 storage using temporary presigned URLs.
 
 ## Project structure
 
@@ -48,7 +52,8 @@ TTU_Marketplace/
 ├── admin.html
 ├── css/
 ├── js/
-└── images/
+├── images/
+└── backend/
 ```
 
 The frontend is written without a JavaScript framework. Backend functions are deployed separately to AWS Lambda.
@@ -57,14 +62,14 @@ The frontend is written without a JavaScript framework. Backend functions are de
 
 1. Clone the repository and open the project folder in VS Code.
 2. Open the website using the Live Server extension (or another local HTTP server).
-3. Configure the frontend to use your API Gateway endpoint, Cognito app client and Firebase project.
+3. Configure the frontend to use your API Gateway endpoint and Cognito public app client.
 4. Configure the corresponding AWS resources and allow the local origin in API and media CORS settings.
 
-The application requires a configured backend and an authorized account. It is not a standalone static demo. Do not commit AWS credentials or Firebase service account keys.
+The application requires a configured backend and an authorized account. It is not a standalone static demo. Do not commit credentials, secrets, private keys, Lambda environment dumps, or deployment ZIPs.
 
 ## Development status
 
-The main marketplace features are implemented and undergoing integration testing. New-account email verification and multi-user testing are still pending. Production hosting, final security and accessibility checks, and mobile applications are planned.
+The marketplace is hosted on S3 and CloudFront. Cognito email-code registration has replaced the legacy Firebase flow. Multi-user integration, email delivery, security, and accessibility checks remain ongoing. The GitHub deployment workflow publishes the frontend only; Lambda source changes require a separate reviewed deployment.
 
 ## Disclaimer
 
