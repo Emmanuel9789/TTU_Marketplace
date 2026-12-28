@@ -37,7 +37,8 @@ PUBLIC_ROOT_FILES = {
     "favicon.ico",
     "robots.txt",
     "sitemap.xml",
-    "manifest.webmanifest"
+    "manifest.webmanifest",
+    "service-worker.js"
 }
 
 
