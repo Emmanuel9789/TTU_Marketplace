@@ -87,6 +87,7 @@ def rate_limit(user_id):
                 ":limit": 12
             }
         )
+
     except ClientError as error:
         if error.response["Error"]["Code"] == (
             "ConditionalCheckFailedException"
@@ -171,6 +172,8 @@ def validate_key(value, expected_length):
 
 
 def register_subscription(user_id, body):
+    stamp = time.time_ns() // 1_000_000
+
     endpoint = body.get("endpoint")
     keys = body.get("keys")
 
@@ -220,7 +223,8 @@ def register_subscription(user_id, body):
                 "endpoint": endpoint,
                 "p256dh": p256dh,
                 "auth": auth,
-                "updated_at": int(time.time())
+                "updated_at": stamp // 1000,
+                "updated_at_ms": stamp
             },
             ConditionExpression=(
                 "attribute_not_exists(endpoint_hash) "
@@ -246,6 +250,84 @@ def register_subscription(user_id, body):
     })
 
 
+def revocation_time(user_id):
+    item = subscriptions.get_item(
+        Key={
+            "endpoint_hash": f"REVOKE#{user_id}"
+        },
+        ConsistentRead=True
+    ).get("Item", {})
+
+    return int(item.get("revoked_at_ms", 0))
+
+
+def revoke_subscriptions(user_id):
+    cutoff = time.time_ns() // 1_000_000
+
+    try:
+        subscriptions.update_item(
+            Key={
+                "endpoint_hash": f"REVOKE#{user_id}"
+            },
+            UpdateExpression="SET revoked_at_ms = :cutoff",
+            ConditionExpression=(
+                "attribute_not_exists(revoked_at_ms) "
+                "OR revoked_at_ms < :cutoff"
+            ),
+            ExpressionAttributeValues={
+                ":cutoff": cutoff
+            }
+        )
+
+    except ClientError as error:
+        if error.response["Error"]["Code"] != (
+            "ConditionalCheckFailedException"
+        ):
+            raise
+
+        cutoff = revocation_time(user_id)
+
+    query = {
+        "IndexName": "user-id-index",
+        "KeyConditionExpression": Key("user_id").eq(user_id)
+    }
+
+    while True:
+        result = subscriptions.query(**query)
+
+        for item in result.get("Items", []):
+            try:
+                subscriptions.delete_item(
+                    Key={
+                        "endpoint_hash": item["endpoint_hash"]
+                    },
+                    ConditionExpression=(
+                        "user_id = :user AND "
+                        "(attribute_not_exists(updated_at_ms) "
+                        "OR updated_at_ms <= :cutoff)"
+                    ),
+                    ExpressionAttributeValues={
+                        ":user": user_id,
+                        ":cutoff": cutoff
+                    }
+                )
+
+            except ClientError as error:
+                if error.response["Error"]["Code"] != (
+                    "ConditionalCheckFailedException"
+                ):
+                    raise
+
+        if not result.get("LastEvaluatedKey"):
+            break
+
+        query["ExclusiveStartKey"] = result["LastEvaluatedKey"]
+
+    return response(200, {
+        "revoked": True
+    })
+
+
 def lambda_handler(event, context):
     try:
         identity = require_member(event)
@@ -253,13 +335,19 @@ def lambda_handler(event, context):
 
         route = event.get("routeKey", "")
 
-        if route != "DELETE /push/subscriptions/{id}":
+        if route not in (
+            "DELETE /push/subscriptions/{id}",
+            "DELETE /push/subscriptions"
+        ):
             check_account(user_id)
 
         if route == "GET /push/public-key":
             return response(200, {
                 "publicKey": public_key()
             })
+
+        if route == "DELETE /push/subscriptions":
+            return revoke_subscriptions(user_id)
 
         if route == "PUT /push/subscriptions":
             rate_limit(user_id)
@@ -301,9 +389,16 @@ def lambda_handler(event, context):
                     ConsistentRead=True
                 ).get("Item", {})
 
+                updated = int(item.get(
+                    "updated_at_ms",
+                    int(item.get("updated_at", 0)) * 1000
+                ))
+
                 return response(200, {
-                    "subscribed":
+                    "subscribed": (
                         item.get("user_id") == user_id
+                        and updated > revocation_time(user_id)
+                    )
                 })
 
             rate_limit(user_id)
@@ -325,9 +420,13 @@ def lambda_handler(event, context):
                 ):
                     raise
 
-            return response(200, {"subscribed": False})
+            return response(200, {
+                "subscribed": False
+            })
 
-        return response(404, {"message": "Route not found."})
+        return response(404, {
+            "message": "Route not found."
+        })
 
     except MembershipError as error:
         return failure(error)
