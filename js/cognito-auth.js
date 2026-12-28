@@ -213,7 +213,7 @@ export async function requireCognitoSession() {
     console.warn("Cognito session refresh failed.", error);
   }
   if (!token) {
-    await signOutOfCognito();
+    clearCognitoSession();
     window.location.replace("index.html");
     throw new Error("Please sign in to continue.");
   }
