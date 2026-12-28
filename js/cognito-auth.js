@@ -1,3 +1,4 @@
+import { apiDeleteProtected } from "./api.js";
 export const REGION = "us-east-1";
 export const CLIENT_ID = "46t2doea9l0or8mbi8abo7r52n";
 const COGNITO_URL = `https://cognito-idp.${REGION}.amazonaws.com/`;
@@ -141,14 +142,65 @@ export async function confirmCognitoPassword(email, confirmationCode, newPasswor
   });
 }
 
+async function unsubscribePushDevice() {
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+
+  const registration =
+    await navigator.serviceWorker.getRegistration();
+
+  const subscription =
+    await registration?.pushManager?.getSubscription();
+
+  if (subscription) {
+    await subscription.unsubscribe();
+  }
+}
+
+async function revokePushBeforeSignOut(token) {
+  const tasks = [unsubscribePushDevice()];
+
+  if (token) {
+    tasks.push(
+      apiDeleteProtected("/push/subscriptions", token)
+    );
+  }
+
+  let timer;
+
+  try {
+    const results = await Promise.race([
+      Promise.allSettled(tasks),
+
+      new Promise(resolve => {
+        timer = setTimeout(() => resolve(null), 5000);
+      })
+    ]);
+
+    if (!results || results.some(
+      result => result.status === "rejected"
+    )) {
+      console.warn("Push subscription cleanup incomplete.");
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function signOutOfCognito() {
   const accessToken = sessionStorage.getItem(KEYS.accessToken);
+
   try {
+    await revokePushBeforeSignOut(accessToken);
+
     if (accessToken) {
-      await cognitoRequest("GlobalSignOut", { AccessToken: accessToken });
+      await cognitoRequest("GlobalSignOut", {
+        AccessToken: accessToken
+      });
     }
   } catch (error) {
-    console.warn("Cognito global sign-out could not be completed; clearing the local session.", error);
+    console.warn("Cognito sign-out failed.", error);
   } finally {
     Object.values(KEYS).forEach(key => sessionStorage.removeItem(key));
     sessionStorage.removeItem("ttuMarketplaceProfile");
@@ -161,7 +213,7 @@ export async function requireCognitoSession() {
     console.warn("Cognito session refresh failed.", error);
   }
   if (!token) {
-    await signOutOfCognito();
+    clearCognitoSession();
     window.location.replace("index.html");
     throw new Error("Please sign in to continue.");
   }
@@ -174,9 +226,15 @@ export async function changeCognitoPassword(previous, proposed) {
 }
 export async function globalSignOutStrict() {
   const token = await requireCognitoSession();
-  await cognitoRequest("GlobalSignOut", {AccessToken:token});
+
+  await revokePushBeforeSignOut(token);
+
+  await cognitoRequest("GlobalSignOut", {
+    AccessToken: token
+  });
+
   Object.values(KEYS).forEach(key => sessionStorage.removeItem(key));
-    sessionStorage.removeItem("ttuMarketplaceProfile");
+  sessionStorage.removeItem("ttuMarketplaceProfile");
 }
 
 // Local cleanup only; do not revoke all the user's other sessions.

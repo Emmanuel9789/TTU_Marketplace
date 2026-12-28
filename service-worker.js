@@ -63,3 +63,42 @@ self.addEventListener("fetch", (event) => {
     }
   })());
 });
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    self.registration.showNotification("TTU Marketplace", {
+      body: "You have a new message on TTU Marketplace.",
+      icon: new URL(
+        "images/marketplace-icon-192.png",
+        self.registration.scope
+      ).href,
+      tag: "ttu-new-message"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const target = new URL(
+    "messages.html",
+    self.registration.scope
+  ).href;
+
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    });
+
+    const existing = windows.find(
+      client => client.url === target
+    );
+
+    if (existing) {
+      return existing.focus();
+    }
+
+    return self.clients.openWindow(target);
+  })());
+});
